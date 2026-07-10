@@ -8,8 +8,11 @@ Bot de Discord para el servidor principal, con dos funciones:
 - **Tickets**: comando `/configurar-tickets` publica un mensaje con un botón
   "🎫 Abrir Ticket". Al tocarlo, el usuario elige un motivo (Soporte, Reportar
   jugador, Consulta, Otro) de un menú, y se crea automáticamente un canal
-  privado solo visible para esa persona y el staff. Adentro hay un botón
-  "🔒 Cerrar Ticket" para archivarlo cuando termina.
+  privado solo visible para esa persona y el staff. Cada motivo crea su canal
+  en su propia categoría de Discord, así quedan separados por tipo (por
+  ejemplo, todos los "Soporte" en una categoría, todos los "Reportar jugador"
+  en otra). Adentro de cada ticket hay un botón "🔒 Cerrar Ticket" para
+  archivarlo cuando termina.
 
 ## 1. Crear la aplicación del bot
 
@@ -38,8 +41,17 @@ necesite poder gestionar), si no, Discord no lo deja.
 
 - Creá un rol llamado, por ejemplo, **"Verificado"** (el que se le da a quien se verifica). Copiá su ID → `VERIFIED_ROLE_ID`.
 - Creá o usá tu rol de **staff/moderación**. Copiá su ID → `STAFF_ROLE_ID`.
-- Creá una **categoría** de canales llamada, por ejemplo, **"TICKETS"** (clic derecho en el panel de canales → Crear categoría). Ahí es donde se van a crear los canales de cada ticket. Copiá su ID (clic derecho sobre la categoría → Copiar ID) → `TICKET_CATEGORY_ID`.
+- Creá **4 categorías** de canales, una por cada motivo, por ejemplo:
+  **"SOPORTE"**, **"REPORTES"**, **"DUDAS"**, **"OTROS"** (clic derecho en el
+  panel de canales → Crear categoría). Copiá el ID de cada una (clic derecho
+  sobre la categoría → Copiar ID) → `TICKET_CATEGORY_SOPORTE_ID`,
+  `TICKET_CATEGORY_REPORTAR_ID`, `TICKET_CATEGORY_CONSULTA_ID`,
+  `TICKET_CATEGORY_OTRO_ID` respectivamente.
 - Copiá también el ID de tu servidor → `GUILD_ID`.
+
+**Importante:** el bot también necesita que su rol esté por encima en la
+jerarquía para poder ver/crear canales dentro de esas categorías si son
+privadas — mismo motivo que con el rol "Verificado".
 
 (Necesitás el Modo Desarrollador activado en Discord para copiar IDs: Configuración de Usuario → Desarrollador.)
 
@@ -57,7 +69,10 @@ CLIENT_ID=el_application_id_del_paso_1
 GUILD_ID=el_id_de_tu_servidor
 VERIFIED_ROLE_ID=el_id_del_rol_verificado
 STAFF_ROLE_ID=el_id_del_rol_de_staff
-TICKET_CATEGORY_ID=el_id_de_la_categoria_tickets
+TICKET_CATEGORY_SOPORTE_ID=el_id_de_la_categoria_soporte
+TICKET_CATEGORY_REPORTAR_ID=el_id_de_la_categoria_reportes
+TICKET_CATEGORY_CONSULTA_ID=el_id_de_la_categoria_dudas
+TICKET_CATEGORY_OTRO_ID=el_id_de_la_categoria_otros
 ```
 
 ## 5. Correr el bot
@@ -82,7 +97,7 @@ Mismo proceso que el otro bot:
 1. Subí este proyecto a un repositorio nuevo en GitHub (arrastrando la carpeta completa, sin `.env`).
 2. En Railway: **New Project** → **Deploy from GitHub repo** → elegí el repo.
 3. En **Settings → Root Directory**, poné `/bot-verificacion-tickets` si la carpeta quedó anidada así en el repo (fijate el nombre real de la carpeta después de subir).
-4. En **Variables**, cargá `DISCORD_TOKEN`, `CLIENT_ID`, `GUILD_ID`, `VERIFIED_ROLE_ID`, `STAFF_ROLE_ID`, `TICKET_CATEGORY_ID`.
+4. En **Variables**, cargá `DISCORD_TOKEN`, `CLIENT_ID`, `GUILD_ID`, `VERIFIED_ROLE_ID`, `STAFF_ROLE_ID`, y las 4 categorías (`TICKET_CATEGORY_SOPORTE_ID`, `TICKET_CATEGORY_REPORTAR_ID`, `TICKET_CATEGORY_CONSULTA_ID`, `TICKET_CATEGORY_OTRO_ID`).
 5. Deploy, y esperá a que diga "Online".
 
 ## Personalizar

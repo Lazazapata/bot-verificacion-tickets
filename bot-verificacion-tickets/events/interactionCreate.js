@@ -83,21 +83,21 @@ module.exports = {
 
       // 4) Se eligió un motivo -> crear el canal del ticket
       if (interaction.isStringSelectMenu() && interaction.customId === 'tickets_motivo') {
-        if (!config.ticketCategoryId) {
+        const motivoId = interaction.values[0];
+        const motivo = config.motivosTicket.find((m) => m.id === motivoId);
+
+        if (!motivo || !motivo.categoryId) {
           await interaction.update({
-            content: 'Falta configurar TICKET_CATEGORY_ID en las variables de entorno. Avisale a un admin.',
+            content: `Falta configurar la categoría de Discord para "${motivo ? motivo.label : motivoId}". Avisale a un admin.`,
             components: [],
           });
           return;
         }
 
-        const motivoId = interaction.values[0];
-        const motivo = config.motivosTicket.find((m) => m.id === motivoId);
-
-        // Evitar tickets duplicados: buscar uno ya abierto de este usuario en la categoría
+        // Evitar tickets duplicados: buscar uno ya abierto de este usuario para este mismo motivo
         const yaAbierto = interaction.guild.channels.cache.find(
           (canal) =>
-            canal.parentId === config.ticketCategoryId &&
+            canal.parentId === motivo.categoryId &&
             canal.topic === `ticket-owner:${interaction.user.id}`,
         );
         if (yaAbierto) {
@@ -146,13 +146,13 @@ module.exports = {
         const canalTicket = await interaction.guild.channels.create({
           name: nombreCanalTicket(interaction.user, motivoId),
           type: ChannelType.GuildText,
-          parent: config.ticketCategoryId,
+          parent: motivo.categoryId,
           topic: `ticket-owner:${interaction.user.id}`,
           permissionOverwrites,
         });
 
         const embed = new EmbedBuilder()
-          .setTitle(`Ticket - ${motivo ? motivo.label : 'Consulta'}`)
+          .setTitle(`Ticket - ${motivo.label}`)
           .setDescription(
             `Hola ${interaction.user}, contanos en qué te podemos ayudar. El staff va a responder acá.`,
           )

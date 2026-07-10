@@ -10,10 +10,11 @@ module.exports = {
   name: 'configurar-tickets',
 
   async execute(interaction) {
-    if (!config.ticketCategoryId) {
+    const motivosSinCategoria = config.motivosTicket.filter((m) => !m.categoryId);
+    if (motivosSinCategoria.length > 0) {
+      const nombres = motivosSinCategoria.map((m) => m.label).join(', ');
       await interaction.reply({
-        content:
-          'Falta configurar TICKET_CATEGORY_ID en las variables de entorno del bot. Avisale a un admin.',
+        content: `Falta configurar la categoría de Discord para: ${nombres}. Revisá las variables TICKET_CATEGORY_*_ID. Avisale a un admin.`,
         ephemeral: true,
       });
       return;
